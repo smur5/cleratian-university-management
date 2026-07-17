@@ -1,0 +1,229 @@
+const authView = document.querySelector("#authView");
+const dashboardView = document.querySelector("#dashboardView");
+const loginTab = document.querySelector("#loginTab");
+const registerTab = document.querySelector("#registerTab");
+const loginForm = document.querySelector("#loginForm");
+const registerForm = document.querySelector("#registerForm");
+const authMessage = document.querySelector("#authMessage");
+const userGreeting = document.querySelector("#userGreeting");
+const logoutButton = document.querySelector("#logoutButton");
+const newStudentButton = document.querySelector("#newStudentButton");
+const studentDialog = document.querySelector("#studentDialog");
+const studentForm = document.querySelector("#studentForm");
+const closeDialogButton = document.querySelector("#closeDialogButton");
+const cancelStudentButton = document.querySelector("#cancelStudentButton");
+const studentsTable = document.querySelector("#studentsTable");
+const searchInput = document.querySelector("#searchInput");
+const emptyState = document.querySelector("#emptyState");
+const studentMessage = document.querySelector("#studentMessage");
+const dialogTitle = document.querySelector("#dialogTitle");
+
+let students = [];
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    },
+    credentials: "same-origin",
+    ...options
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || "Request failed.");
+  return payload;
+}
+
+function formData(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+function showAuth(message = "") {
+  authView.classList.remove("hidden");
+  dashboardView.classList.add("hidden");
+  authMessage.textContent = message;
+}
+
+function showDashboard(user) {
+  authView.classList.add("hidden");
+  dashboardView.classList.remove("hidden");
+  userGreeting.textContent = `${user.name}'s Student Records`;
+}
+
+function activateTab(mode) {
+  const isLogin = mode === "login";
+  loginTab.classList.toggle("active", isLogin);
+  registerTab.classList.toggle("active", !isLogin);
+  loginForm.classList.toggle("hidden", !isLogin);
+  registerForm.classList.toggle("hidden", isLogin);
+  authMessage.textContent = "";
+}
+
+function setStats(stats) {
+  document.querySelector("#totalStudents").textContent = stats.totalStudents;
+  document.querySelector("#activeStudents").textContent = stats.activeStudents;
+  document.querySelector("#courses").textContent = stats.courses;
+  document.querySelector("#topGrades").textContent = stats.topGrades;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function formatDate(value) {
+  if (!value) return "";
+  const date = new Date(`${value}T00:00:00`);
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(date);
+}
+
+function renderStudents() {
+  studentsTable.innerHTML = "";
+  emptyState.classList.toggle("hidden", students.length > 0);
+
+  students.forEach((student) => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>
+        <div class="student-name">
+          ${escapeHtml(student.name)}
+          <span>${escapeHtml(student.email)}</span>
+        </div>
+      </td>
+      <td>${escapeHtml(student.course)}</td>
+      <td>${escapeHtml(student.grade)}</td>
+      <td><span class="status-pill" data-status="${escapeHtml(student.status)}">${escapeHtml(student.status)}</span></td>
+      <td>${formatDate(student.joined)}</td>
+      <td>${escapeHtml(student.phone || "Not provided")}</td>
+      <td>
+        <div class="row-actions">
+          <button type="button" data-action="edit" data-id="${student.id}">Edit</button>
+          <button class="delete-button" type="button" data-action="delete" data-id="${student.id}">Delete</button>
+        </div>
+      </td>
+    `;
+    studentsTable.appendChild(row);
+  });
+}
+
+async function loadDashboard() {
+  const query = searchInput.value.trim();
+  const [studentPayload, stats] = await Promise.all([
+    api(`/api/students${query ? `?q=${encodeURIComponent(query)}` : ""}`),
+    api("/api/stats")
+  ]);
+  students = studentPayload.students;
+  setStats(stats);
+  renderStudents();
+}
+
+function openStudentDialog(student = null) {
+  studentMessage.textContent = "";
+  studentForm.reset();
+  dialogTitle.textContent = student ? "Edit Student" : "Add Student";
+
+  if (student) {
+    Object.entries(student).forEach(([key, value]) => {
+      if (studentForm.elements[key]) studentForm.elements[key].value = value;
+    });
+  } else {
+    studentForm.elements.joined.valueAsDate = new Date();
+    studentForm.elements.status.value = "Active";
+  }
+
+  studentDialog.showModal();
+}
+
+async function handleAuthSubmit(event, mode) {
+  event.preventDefault();
+  authMessage.textContent = "";
+
+  try {
+    const payload = await api(`/api/${mode}`, {
+      method: "POST",
+      body: JSON.stringify(formData(event.currentTarget))
+    });
+    showDashboard(payload.user);
+    await loadDashboard();
+  } catch (error) {
+    authMessage.textContent = error.message;
+  }
+}
+
+loginTab.addEventListener("click", () => activateTab("login"));
+registerTab.addEventListener("click", () => activateTab("register"));
+loginForm.addEventListener("submit", (event) => handleAuthSubmit(event, "login"));
+registerForm.addEventListener("submit", (event) => handleAuthSubmit(event, "register"));
+
+logoutButton.addEventListener("click", async () => {
+  await api("/api/logout", { method: "POST", body: "{}" });
+  showAuth();
+});
+
+newStudentButton.addEventListener("click", () => openStudentDialog());
+closeDialogButton.addEventListener("click", () => studentDialog.close());
+cancelStudentButton.addEventListener("click", () => studentDialog.close());
+
+studentForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  studentMessage.textContent = "";
+  const data = formData(studentForm);
+  const id = data.id;
+  delete data.id;
+
+  try {
+    await api(id ? `/api/students/${id}` : "/api/students", {
+      method: id ? "PUT" : "POST",
+      body: JSON.stringify(data)
+    });
+    studentDialog.close();
+    await loadDashboard();
+  } catch (error) {
+    studentMessage.textContent = error.message;
+  }
+});
+
+studentsTable.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const student = students.find((candidate) => candidate.id === button.dataset.id);
+  if (!student) return;
+
+  if (button.dataset.action === "edit") {
+    openStudentDialog(student);
+    return;
+  }
+
+  if (window.confirm(`Delete ${student.name}'s record?`)) {
+    await api(`/api/students/${student.id}`, { method: "DELETE" });
+    await loadDashboard();
+  }
+});
+
+let searchTimer;
+searchInput.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(loadDashboard, 180);
+});
+
+async function init() {
+  try {
+    const { user } = await api("/api/me");
+    if (!user) {
+      showAuth();
+      return;
+    }
+    showDashboard(user);
+    await loadDashboard();
+  } catch (error) {
+    showAuth();
+  }
+}
+
+init();

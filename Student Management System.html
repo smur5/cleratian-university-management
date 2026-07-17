@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<!-- saved from url=(0030)http://localhost:3000/#records -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <link rel="stylesheet" href="./Student Management System_files/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="auth-view hidden" id="authView">
+        <div class="auth-panel">
+          <div>
+            <p class="eyebrow">Academic Operations</p>
+            <h1>Student Management System</h1>
+            <p class="intro">Register staff accounts, manage student profiles, track course status, search records, and keep a quick view of enrollment health.</p>
+          </div>
+
+          <div class="auth-card">
+            <div class="tab-row" role="tablist" aria-label="Authentication options">
+              <button class="tab-button" id="loginTab" type="button">Login</button>
+              <button class="tab-button active" id="registerTab" type="button">Register</button>
+            </div>
+
+            <form id="loginForm" class="auth-form hidden">
+              <label>Email <input name="email" type="email" autocomplete="email" required=""></label>
+              <label>Password <input name="password" type="password" autocomplete="current-password" required=""></label>
+              <button class="primary-button" type="submit">Login</button>
+            </form>
+
+            <form id="registerForm" class="auth-form">
+              <label>Name <input name="name" type="text" autocomplete="name" required=""></label>
+              <label>Email <input name="email" type="email" autocomplete="email" required=""></label>
+              <label>Password <input name="password" type="password" autocomplete="new-password" minlength="6" required="" aria-autocomplete="list"></label>
+              <button class="primary-button" type="submit">Create Account</button>
+            </form>
+            <p class="form-message" id="authMessage" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard" id="dashboardView">
+        <aside class="sidebar">
+          <div>
+            <p class="eyebrow">SMS</p>
+            <h2>Registrar Desk</h2>
+          </div>
+          <nav aria-label="Main navigation">
+            <a href="http://localhost:3000/#students" class="nav-link active">Students</a>
+            <a href="http://localhost:3000/#stats" class="nav-link">Dashboard</a>
+            <a href="http://localhost:3000/#records" class="nav-link">Records</a>
+          </nav>
+          <button class="ghost-button" id="logoutButton" type="button">Logout</button>
+        </aside>
+
+        <div class="workspace">
+          <header class="topbar">
+            <div>
+              <p class="eyebrow">Welcome Back</p>
+              <h1 id="userGreeting">PABLO's Student Records</h1>
+            </div>
+            <button class="primary-button compact" id="newStudentButton" type="button">Add Student</button>
+          </header>
+
+          <section class="stats-grid" id="stats" aria-label="Dashboard statistics">
+            <article class="stat-card"><span>Total Students</span><strong id="totalStudents">3</strong></article>
+            <article class="stat-card"><span>Active Students</span><strong id="activeStudents">2</strong></article>
+            <article class="stat-card"><span>Courses</span><strong id="courses">3</strong></article>
+            <article class="stat-card"><span>A Grades</span><strong id="topGrades">2</strong></article>
+          </section>
+
+          <section class="records-panel" id="students">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Directory</p>
+                <h2>Student Records</h2>
+              </div>
+              <label class="search-box">Search <input id="searchInput" type="search" placeholder="Name, course, grade..."></label>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Course</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Contact</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTable"><tr>
+      <td>
+        <div class="student-name">
+          Maya Thompson
+          <span>maya.thompson@example.edu</span>
+        </div>
+      </td>
+      <td>Computer Science</td>
+      <td>A</td>
+      <td><span class="status-pill" data-status="Active">Active</span></td>
+      <td>14 Jan 2026</td>
+      <td>+1 555 0198</td>
+      <td>
+        <div class="row-actions">
+          <button type="button" data-action="edit" data-id="a03a1aa5-83a3-4a8e-8e99-64b337583d30">Edit</button>
+          <button class="delete-button" type="button" data-action="delete" data-id="a03a1aa5-83a3-4a8e-8e99-64b337583d30">Delete</button>
+        </div>
+      </td>
+    </tr><tr>
+      <td>
+        <div class="student-name">
+          Leo Martinez
+          <span>leo.martinez@example.edu</span>
+        </div>
+      </td>
+      <td>Business Analytics</td>
+      <td>B+</td>
+      <td><span class="status-pill" data-status="Active">Active</span></td>
+      <td>2 Sept 2025</td>
+      <td>+1 555 0134</td>
+      <td>
+        <div class="row-actions">
+          <button type="button" data-action="edit" data-id="0f22bb78-98fe-4069-b141-8b12da003835">Edit</button>
+          <button class="delete-button" type="button" data-action="delete" data-id="0f22bb78-98fe-4069-b141-8b12da003835">Delete</button>
+        </div>
+      </td>
+    </tr><tr>
+      <td>
+        <div class="student-name">
+          Aisha Khan
+          <span>aisha.khan@example.edu</span>
+        </div>
+      </td>
+      <td>Digital Design</td>
+      <td>A-</td>
+      <td><span class="status-pill" data-status="On Leave">On Leave</span></td>
+      <td>21 Nov 2025</td>
+      <td>+1 555 0176</td>
+      <td>
+        <div class="row-actions">
+          <button type="button" data-action="edit" data-id="73e78f47-f989-48c6-812b-916e4b04c56e">Edit</button>
+          <button class="delete-button" type="button" data-action="delete" data-id="73e78f47-f989-48c6-812b-916e4b04c56e">Delete</button>
+        </div>
+      </td>
+    </tr></tbody>
+              </table>
+            </div>
+            <p class="empty-state hidden" id="emptyState">No students match your search.</p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="student-dialog" id="studentDialog">
+      <form id="studentForm" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Student Profile</p>
+            <h2 id="dialogTitle">Edit Student</h2>
+          </div>
+          <button class="icon-button" id="closeDialogButton" type="button" aria-label="Close">x</button>
+        </div>
+
+        <input type="hidden" name="id" value="0f22bb78-98fe-4069-b141-8b12da003835">
+        <div class="form-grid">
+          <label>Full Name <input name="name" type="text" required=""></label>
+          <label>Email <input name="email" type="email" required=""></label>
+          <label>Course <input name="course" type="text" required=""></label>
+          <label>Grade <input name="grade" type="text" required=""></label>
+          <label>Phone <input name="phone" type="tel"></label>
+          <label>
+            Status
+            <select name="status" required="">
+              <option>Active</option>
+              <option>On Leave</option>
+              <option>Graduated</option>
+              <option>Inactive</option>
+            </select>
+          </label>
+          <label>Joined <input name="joined" type="date" required=""></label>
+        </div>
+
+        <p class="form-message" id="studentMessage" role="status"></p>
+        <div class="dialog-actions">
+          <button class="ghost-button" id="cancelStudentButton" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Save Student</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./Student Management System_files/app.js.download"></script>
+  
+
+</body></html>

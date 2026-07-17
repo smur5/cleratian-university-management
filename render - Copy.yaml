@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: cleratian-university-management
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    domains:
+      - cleratianuniversitymanagement.com
+    envVars:
+      - key: APP_DOMAIN
+        value: cleratianuniversitymanagement.com
+      - key: CANONICAL_ORIGIN
+        value: https://cleratianuniversitymanagement.com
+      - key: ENFORCE_CANONICAL_HOST
+        value: "false"
+      - key: DATA_DIR
+        value: /var/data
+      - key: NODE_ENV
+        value: production
+    disk:
+      name: student-data
+      mountPath: /var/data
+      sizeGB: 1

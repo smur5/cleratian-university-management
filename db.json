@@ -1,0 +1,42 @@
+{
+  "users": [
+    {
+      "id": "025b471b-1961-4ae4-a132-7233a67c05f4",
+      "name": "Uchenna Chukwu",
+      "email": "chukwuval090@gmail.com",
+      "passwordHash": "2d608690a9a78d276757bf8eefec4bc6:0363140cbcbe9bf6cd1f50fe08f9d2025366891521e89c9dc67340a0f25643b9281ad1e33ab70761f6316715bc587697415525cab8c948496eabae2c369d0e20"
+    }
+  ],
+  "students": [
+    {
+      "id": "d12c55c2-047c-4a06-9798-f8eb6694ecc4",
+      "name": "Maya Thompson",
+      "email": "maya.thompson@example.edu",
+      "course": "Computer Science",
+      "grade": "A",
+      "phone": "+1 555 0198",
+      "status": "Active",
+      "joined": "2026-01-14"
+    },
+    {
+      "id": "2fcc999b-acdb-497a-b0e7-716ff2f0d20b",
+      "name": "Leo Martinez",
+      "email": "leo.martinez@example.edu",
+      "course": "Business Analytics",
+      "grade": "B+",
+      "phone": "+1 555 0134",
+      "status": "Active",
+      "joined": "2025-09-02"
+    },
+    {
+      "id": "6522153d-0967-4e42-8fb4-6ddead570f95",
+      "name": "Aisha Khan",
+      "email": "aisha.khan@example.edu",
+      "course": "Digital Design",
+      "grade": "A-",
+      "phone": "+1 555 0176",
+      "status": "On Leave",
+      "joined": "2025-11-21"
+    }
+  ]
+}
